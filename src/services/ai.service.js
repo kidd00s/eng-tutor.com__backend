@@ -4,9 +4,20 @@ import { AppError } from "../errors/create.error.js";
 const AiService = {
 
     async generateArticle(theme) {
+        try {
+
+            const newArticle = {
+                theme,
+                title: theme.name,
+                slug: "slug-1",
+                description: "descr-1",
+                timeToRead: 500
+            }
+
             if (!aiConfig.DEEPSEEK_API_URL || !aiConfig.DEEPSEEK_API_KEY) throw new AppError("Силка або ключ не передані", 500)
 
-            const requestBody = {
+
+            let requestBody = {
                 model: aiConfig.models.easy,
                 messages: [
                     {
@@ -19,10 +30,10 @@ const AiService = {
                     }
                 ],
                 temperature: 0.7,
-                max_tokens: 1000
+                max_tokens: 3000
             }
 
-            const response = await fetch(aiConfig.DEEPSEEK_API_URL, {
+            const rawContent = await fetch(aiConfig.DEEPSEEK_API_URL, {
                 method: "POST",
                 headers: {
                     "Authorization": `Bearer ${aiConfig.DEEPSEEK_API_KEY}`,
@@ -31,18 +42,34 @@ const AiService = {
                 body: JSON.stringify(requestBody)
             })
 
-            const data = await response.json()
+            console.log(rawContent)
 
-            if (!response.ok) throw new AppError("Запит до АІ не правильний", 500)
+            let data = await rawContent.json()
+
+            if (!rawContent.ok) throw new AppError("Запит до АІ не правильний", 500)
+
+            const content = data?.choices?.[0]?.message?.content?.trim()
+
+            if (!content) throw new AppError("Фінальний результат не переданий", 500)
+
+            
+            const result = {
+                theme,
+                title: theme.name,
+                content: content,
+                timeToRead: Math.floor(content.length / 800 * 60)
+            }
+
+            console.log(`[generateArticle]: ${result.theme}`)
 
 
 
-            const finalResult = data?.choices?.[0]?.message?.content?.trim()
+            return content
 
-            if(!finalResult) throw new AppError("Фінальний результат не переданий", 500)
-
-            console.log(`[generateArticle]: ${finalResult}`)
-            return finalResult
+        } catch (err) {
+            console.error('[AiService] real error:', err?.status, err?.message, err);
+            return null;
+        }
     }
 
 }

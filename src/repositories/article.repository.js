@@ -3,7 +3,9 @@ import {ArticleModel} from "../models/article.model.js"
 const Articles = {
     async create(article) {
         try {
+            console.log(article)
             const newArticle = await ArticleModel.create(article)
+            console.log(newArticle)
             return newArticle
         } catch (error) {
             console.log(`[Articles.create]: ${error.message}`)

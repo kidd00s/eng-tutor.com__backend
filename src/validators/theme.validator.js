@@ -3,7 +3,7 @@ async function checkTheme(req, res, next) {
     
     const {name, context} = req.body
     
-    if(!name || typeof name !== "string" || name.length < 10) return res.status(400).send("Введіть тему статті")
+    if(!name || typeof name !== "string" || name.length < 8) return res.status(400).send("Введіть тему статті довшу ніж 8 символів")
 
     if(context && typeof context !== "string") return res.status(400).send("Контекст має бути текстовим полем")
 
